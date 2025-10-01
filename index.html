@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cash Bin Panda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6; --primary-darker: #7C3AED;
+            --bg-light: #f3f4f6; --text-light: #1f2937; --card-light: #ffffff;
+            --bg-dark: #111827; --text-dark: #f9fafb; --card-dark: #1f2937;
+        }
+        html.dark {
+            --bg-light: var(--bg-dark); --text-light: var(--text-dark); --card-light: var(--card-dark);
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-light); transition: background-color 0.3s, color 0.3s; }
+        .app-container { max-width: 420px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background-color: var(--bg-light); }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-darker); }
+        .bottom-nav a.active i, .bottom-nav a.active span { color: var(--primary); }
+        .card { background-color: var(--card-light); }
+        .admin-nav button.active { background-color: var(--primary); color: white; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- App Container -->
+    <div id="app-root" class="app-container overflow-x-hidden">
+
+        <!-- LOGIN / REGISTER PAGE -->
+        <div id="auth-page" class="page active flex flex-col justify-center items-center min-h-screen p-6">
+            <div class="w-full max-w-sm">
+                <div class="text-center mb-8">
+                    <i class="ph-fill ph-panda-face text-6xl text-purple-500"></i>
+                    <h1 class="text-3xl font-bold mt-2">Cash Bin Panda</h1>
+                    <p class="text-gray-500 dark:text-gray-400">Login or create an account</p>
+                </div>
+                <div class="card p-6 rounded-2xl shadow-lg">
+                    <div class="space-y-4">
+                        <input id="auth-username" type="text" placeholder="Username" class="w-full p-3 bg-gray-100 dark:bg-gray-700 rounded-lg border-2 border-transparent focus:border-purple-500 focus:outline-none">
+                        <input id="auth-password" type="password" placeholder="Password" class="w-full p-3 bg-gray-100 dark:bg-gray-700 rounded-lg border-2 border-transparent focus:border-purple-500 focus:outline-none">
+                    </div>
+                    <button id="login-btn" class="w-full btn-primary font-bold py-3 rounded-lg mt-6">Login</button>
+                    <p class="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">Don't have an account? <a href="#" id="register-link" class="font-semibold text-purple-500">Register</a></p>
+                </div>
+                <button id="admin-login-btn" class="w-full text-center mt-4 text-sm text-gray-500 dark:text-gray-400 hover:text-purple-500">Login as Admin</button>
+            </div>
+        </div>
+
+        <!-- MAIN APP SHELL -->
+        <div id="app-shell" class="page flex-col h-full">
+            <header class="p-4 flex items-center justify-between sticky top-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm z-20 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center gap-3">
+                    <button id="back-button" class="hidden"><i class="ph-bold ph-arrow-left text-2xl"></i></button>
+                    <div id="profile-icon" class="w-10 h-10 rounded-full bg-purple-200 dark:bg-purple-800 flex items-center justify-center">
+                       <span id="user-initials" class="text-lg font-bold text-purple-600 dark:text-purple-300"></span>
+                    </div>
+                    <h1 id="header-title" class="font-bold text-lg">Home</h1>
+                </div>
+                <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-200 dark:bg-gray-700"><i class="ph-fill ph-moon text-xl"></i></button>
+            </header>
+
+            <main class="main-content flex-grow">
+                <!-- HOME PAGE -->
+                <div id="home-page" class="app-page active p-4 space-y-4">
+                     <div class="card p-4 rounded-2xl shadow-md w-full" style="background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);">
+                        <div class="flex justify-around text-white">
+                            <div class="text-center"><p class="text-sm opacity-80">Visual</p><p class="text-2xl font-bold">5.00</p></div>
+                            <div class="border-l border-white/20"></div>
+                            <div class="text-center"><p class="text-sm opacity-80">Real Balance</p><p id="real-balance-display" class="text-2xl font-bold"></p></div>
+                        </div>
+                    </div>
+                    <div class="card p-3 rounded-2xl shadow-sm flex items-center justify-between"><p class="font-semibold">ডেইলি বোনাস: 1.00 Taka</p><button class="btn-primary px-6 py-2 rounded-full font-semibold text-sm">Claim</button></div>
+                    <button class="nav-link w-full p-4 rounded-2xl shadow-sm flex items-center justify-center gap-3 card" data-page="withdraw-page"><i class="ph-fill ph-wallet text-2xl text-purple-500"></i><span class="font-bold text-lg">Withdraw</span></button>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button class="nav-link card p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center space-y-2" data-page="tasks-page"><i class="ph-fill ph-list-checks text-4xl text-purple-500"></i><span class="font-semibold">Task</span></button>
+                        <button class="card p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center space-y-2"><i class="ph-fill ph-calculator text-4xl text-purple-500"></i><span class="font-semibold">অংক</span></button>
+                        <button class="card p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center space-y-2"><i class="ph-fill ph-question text-4xl text-purple-500"></i><span class="font-semibold">কুইজ</span></button>
+                        <button class="card p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center space-y-2"><i class="ph-fill ph-facebook-logo text-4xl text-purple-500"></i><span class="font-semibold">Facebook</span></button>
+                    </div>
+                </div>
+                <!-- TASKS PAGE -->
+                <div id="tasks-page" class="app-page"></div>
+                <!-- NEWS FEED PAGE -->
+                <div id="feed-page" class="app-page p-4 space-y-4"></div>
+                <!-- BONUS PAGE -->
+                <div id="bonus-page" class="app-page p-4 space-y-3"></div>
+                <!-- WITHDRAW PAGE -->
+                <div id="withdraw-page" class="app-page p-4 space-y-4"></div>
+                <!-- REFERRAL PAGE -->
+                <div id="referral-page" class="app-page p-4"></div>
+            </main>
+
+            <footer class="sticky bottom-0 bg-white dark:bg-gray-800 p-2 shadow-[0_-2px_5px_rgba(0,0,0,0.05)] rounded-t-2xl z-10">
+                <nav class="bottom-nav flex justify-around">
+                    <a href="#" class="nav-link active flex flex-col items-center text-center w-16" data-page="home-page"><i class="ph-fill ph-house text-2xl"></i><span class="text-xs">Home</span></a>
+                    <a href="#" class="nav-link flex flex-col items-center text-center w-16" data-page="feed-page"><i class="ph-fill ph-newspaper text-2xl"></i><span class="text-xs">Feed</span></a>
+                    <a href="#" class="nav-link flex flex-col items-center text-center w-16" data-page="tasks-page"><i class="ph-fill ph-check-square-offset text-2xl"></i><span class="text-xs">Tasks</span></a>
+                    <a href="#" class="nav-link flex flex-col items-center text-center w-16" data-page="bonus-page"><i class="ph-fill ph-gift text-2xl"></i><span class="text-xs">Bonus</span></a>
+                    <a href="#" class="nav-link flex flex-col items-center text-center w-16" data-page="withdraw-page"><i class="ph-fill ph-wallet text-2xl"></i><span class="text-xs">Withdraw</span></a>
+                    <a href="#" class="nav-link flex flex-col items-center text-center w-16" data-page="referral-page"><i class="ph-fill ph-user-plus text-2xl"></i><span class="text-xs">Referral</span></a>
+                </nav>
+            </footer>
+        </div>
+
+        <!-- ADMIN PANEL PAGE -->
+        <div id="admin-page" class="page min-h-screen">
+             <header class="p-4 flex items-center justify-between sticky top-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm z-20 border-b border-gray-200 dark:border-gray-700">
+                <h1 class="font-bold text-lg">Admin Panel</h1>
+                <button id="admin-logout-btn" class="text-sm font-semibold text-purple-500">Logout</button>
+            </header>
+            <nav class="p-2 bg-gray-200 dark:bg-gray-800 flex justify-center gap-2">
+                <button class="admin-nav-btn px-4 py-2 text-sm font-semibold rounded-lg active" data-panel="admin-tasks-panel">Tasks</button>
+                <button class="admin-nav-btn px-4 py-2 text-sm font-semibold rounded-lg" data-panel="admin-withdraw-panel">Withdrawals</button>
+                <button class="admin-nav-btn px-4 py-2 text-sm font-semibold rounded-lg" data-panel="admin-users-panel">Users</button>
+            </nav>
+            <main class="p-4">
+                <div id="admin-tasks-panel" class="admin-panel active"></div>
+                <div id="admin-withdraw-panel" class="admin-panel hidden"></div>
+                <div id="admin-users-panel" class="admin-panel hidden"></div>
+            </main>
+        </div>
+        
+    </div>
+    
+    <!-- MODAL -->
+    <div id="modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity">
+        <div id="modal-content" class="card rounded-2xl p-6 w-full max-w-sm text-center transform scale-95 transition-transform">
+            <p id="modal-message" class="text-lg"></p>
+            <button id="modal-close" class="mt-6 btn-primary px-8 py-2 rounded-full font-semibold">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Full App Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const App = {
+                // --- STATE ---
+                state: {
+                    currentUser: null,
+                    users: [
+                        { username: 'Then Fighting', password: '123', balance: 5.25, tasksCompleted: 5 },
+                        { username: 'Roton lin', password: '456', balance: 12.50, tasksCompleted: 20 }
+                    ],
+                    tasks: Array.from({ length: 40 }, (_, i) => ({
+                        id: i + 1,
+                        title: `Watch Ad ${i + 1}`,
+                        reward: 0.05,
+                        url: `https://monetag.com/ad${i+1}`
+                    })),
+                    posts: [
+                        { author: 'Guest User', image: 'https://placehold.co/600x400/FFC107/FFFFFF?text=Post+Image', likes: 24, comments: 3, views: 1238},
+                        { author: 'Roton lin', image: 'https://placehold.co/600x400/4CAF50/FFFFFF?text=Another+Post', likes: 18, comments: 5, views: 980},
+                    ],
+                    bonuses: [
+                        { id: 1, title: 'Official Channel', claimed: false },
+                        { id: 2, title: 'Telegram Community', claimed: true },
+                        { id: 3, title: 'WhatsApp Community', claimed: false },
+                    ],
+                    withdrawals: [
+                        { user: 'Roton lin', amount: 10.00, method: 'bKash', status: 'Pending' }
+                    ]
+                },
+
+                // --- DOM ELEMENTS ---
+                elements: {
+                    root: document.getElementById('app-root'),
+                    pages: document.querySelectorAll('.page'),
+                    appPages: document.querySelectorAll('.app-page'),
+                    navLinks: document.querySelectorAll('.nav-link'),
+                    adminNavBtns: document.querySelectorAll('.admin-nav-btn'),
+                    adminPanels: document.querySelectorAll('.admin-panel'),
+                    headerTitle: document.getElementById('header-title'),
+                    backButton: document.getElementById('back-button'),
+                    profileIcon: document.getElementById('profile-icon'),
+                    themeToggle: document.getElementById('theme-toggle'),
+                    modal: document.getElementById('modal'),
+                    modalContent: document.getElementById('modal-content'),
+                    modalMessage: document.getElementById('modal-message'),
+                    modalClose: document.getElementById('modal-close'),
+                },
+
+                // --- INITIALIZATION ---
+                init() {
+                    this.bindEvents();
+                    this.applyTheme();
+                    this.showPage('auth-page');
+                },
+                
+                // --- THEME ---
+                applyTheme() {
+                    if (localStorage.getItem('theme') === 'dark') {
+                        document.documentElement.classList.add('dark');
+                        this.elements.themeToggle.innerHTML = '<i class="ph-fill ph-sun text-xl"></i>';
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        this.elements.themeToggle.innerHTML = '<i class="ph-fill ph-moon text-xl"></i>';
+                    }
+                },
+                
+                toggleTheme() {
+                    document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+                    this.applyTheme();
+                },
+
+                // --- NAVIGATION ---
+                showPage(pageId) {
+                    this.elements.pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+                },
+
+                showAppPage(pageId) {
+                    this.elements.appPages.forEach(p => p.classList.toggle('active', p.id === pageId));
+                    this.elements.navLinks.forEach(l => l.classList.toggle('active', l.dataset.page === pageId));
+                    
+                    const title = document.querySelector(`.nav-link[data-page="${pageId}"]`).querySelector('span').textContent;
+                    this.elements.headerTitle.textContent = title;
+
+                    const isSubPage = !['home-page', 'feed-page'].includes(pageId);
+                    this.elements.backButton.classList.toggle('hidden', !isSubPage);
+                    this.elements.profileIcon.classList.toggle('hidden', isSubPage);
+
+                    this.render(pageId);
+                },
+
+                showAdminPanel(panelId) {
+                    this.elements.adminPanels.forEach(p => p.classList.toggle('hidden', p.id !== panelId));
+                    this.elements.adminNavBtns.forEach(b => b.classList.toggle('active', b.dataset.panel === panelId));
+                    this.render(panelId);
+                },
+
+                // --- RENDERING ---
+                render(component) {
+                    switch(component) {
+                        case 'home-page':
+                        case 'app-shell':
+                            this.renderBalance();
+                            break;
+                        case 'tasks-page': this.renderTasks(); break;
+                        case 'feed-page': this.renderFeed(); break;
+                        case 'bonus-page': this.renderBonus(); break;
+                        case 'withdraw-page': this.renderWithdraw(); break;
+                        case 'referral-page': this.renderReferral(); break;
+                        case 'admin-tasks-panel': this.renderAdminTasks(); break;
+                        case 'admin-withdraw-panel': this.renderAdminWithdrawals(); break;
+                        case 'admin-users-panel': this.renderAdminUsers(); break;
+                    }
+                },
+                
+                renderBalance() {
+                   document.getElementById('real-balance-display').textContent = `${this.state.currentUser.balance.toFixed(2)} Taka`;
+                },
+                
+                renderTasks() {
+                    const user = this.state.currentUser;
+                    const container = document.getElementById('tasks-page');
+                    container.innerHTML = `
+                        <div class="p-4">
+                             <div class="card p-4 rounded-2xl shadow-sm text-center">
+                                <p class="text-gray-500 dark:text-gray-400">Today's Progress</p>
+                                <p class="text-3xl font-bold mt-1">${user.tasksCompleted} / ${this.state.tasks.length} Completed</p>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700 mt-3">
+                                  <div class="bg-purple-600 h-2.5 rounded-full" style="width: ${ (user.tasksCompleted / this.state.tasks.length) * 100}%"></div>
+                                </div>
+                            </div>
+                            <div class="space-y-3 mt-4">
+                            ${this.state.tasks.map(task => `
+                                <div class="card p-3 rounded-2xl shadow-sm flex items-center justify-between">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-purple-600 dark:text-purple-300 font-bold">${task.id}</div>
+                                        <div>
+                                            <p class="font-semibold">${task.title}</p>
+                                            <p class="text-sm text-green-500 font-semibold">+${task.reward.toFixed(2)} Taka</p>
+                                        </div>
+                                    </div>
+                                    <button class="btn-primary px-5 py-2 rounded-full font-semibold text-sm">Visit</button>
+                                </div>`).join('')}
+                            </div>
+                        </div>`;
+                },
+                
+                renderFeed() {
+                    document.getElementById('feed-page').innerHTML = this.state.posts.map(post => `
+                        <div class="card rounded-2xl shadow-md overflow-hidden">
+                            <div class="p-4 flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold">${post.author.charAt(0)}</div>
+                                    <div><p class="font-semibold">${post.author}</p><p class="text-xs text-gray-500">8/30/2025, 8:10:40 PM</p></div>
+                                </div>
+                                <button class="border border-purple-500 text-purple-500 px-3 py-1 rounded-full text-sm font-semibold">+ Follow</button>
+                            </div>
+                            <img src="${post.image}" alt="Post image" class="w-full h-auto">
+                            <div class="p-4">
+                                <div class="flex items-center gap-4 text-gray-500 dark:text-gray-400">
+                                    <span><i class="ph-fill ph-heart"></i> ${post.likes} Likes</span>
+                                    <span><i class="ph-fill ph-chat-circle-dots"></i> ${post.comments} Comments</span>
+                                    <span><i class="ph-fill ph-eye"></i> ${post.views} Views</span>
+                                </div>
+                                <div class="mt-4 text-center p-4 bg-purple-50 dark:bg-purple-900/50 rounded-lg">
+                                    <p class="font-semibold text-purple-800 dark:text-purple-200">বেশি ইনকাম করতে এখানে ক্লিক করুন!</p>
+                                    <button class="mt-2 bg-yellow-400 text-yellow-900 font-bold px-6 py-2 rounded-lg">Open Ad & Earn</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+                
+                renderBonus() {
+                    document.getElementById('bonus-page').innerHTML = this.state.bonuses.map(b => `
+                        <div class="card p-4 rounded-2xl shadow-sm flex items-center justify-between">
+                            <span class="font-semibold">${b.title}</span>
+                            <button class="${b.claimed ? 'bg-green-500' : 'btn-primary'} text-white px-5 py-2 rounded-full font-semibold text-sm">${b.claimed ? 'Claimed' : 'Claim'}</button>
+                        </div>
+                    `).join('');
+                },
+                
+                renderWithdraw() {
+                     document.getElementById('withdraw-page').innerHTML = `
+                        <div class="card rounded-2xl p-6 text-center">
+                            <p class="text-gray-500 dark:text-gray-400">Your Real Balance</p>
+                            <p class="text-4xl font-bold text-purple-600 dark:text-purple-400 mt-2">${this.state.currentUser.balance.toFixed(2)} Taka</p>
+                        </div>
+                        <div class="card rounded-2xl p-4">
+                            <h3 class="font-bold mb-4">Request Withdrawal</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="amount" class="text-sm font-medium">Amount</label>
+                                    <input type="number" id="amount" placeholder="Enter amount" class="w-full mt-1 p-3 bg-gray-100 dark:bg-gray-700 rounded-lg border-2 border-transparent focus:border-purple-500 focus:outline-none">
+                                </div>
+                                <button class="w-full btn-primary font-bold py-3 rounded-lg">Submit Request</button>
+                            </div>
+                        </div>`;
+                },
+                
+                renderReferral() {
+                    document.getElementById('referral-page').innerHTML = `
+                        <div class="card rounded-2xl p-8 text-center shadow-lg">
+                            <h2 class="text-2xl font-bold">Invite Your Friends</h2>
+                            <p class="mt-2 text-gray-500 dark:text-gray-400">Share your link and earn <span class="font-bold text-purple-500">5.00 Taka</span> for every friend!</p>
+                            <div class="mt-6 flex items-center border-2 border-dashed rounded-lg p-2">
+                                <input type="text" readonly value="https://t.me/CashBin_bot?st" class="w-full bg-transparent outline-none">
+                                <button class="btn-primary px-6 py-2 rounded-lg font-semibold whitespace-nowrap">Copy</button>
+                            </div>
+                        </div>`;
+                },
+                
+                renderAdminTasks() {
+                    const container = document.getElementById('admin-tasks-panel');
+                    container.innerHTML = `
+                        <div class="card p-4 rounded-lg mb-4">
+                            <h3 class="font-bold mb-2">Add New Task</h3>
+                            <div class="space-y-2">
+                                <input id="admin-task-title" type="text" placeholder="Task Title (e.g., Watch Ad 41)" class="w-full p-2 bg-gray-100 dark:bg-gray-700 rounded">
+                                <input id="admin-task-reward" type="number" placeholder="Reward (e.g., 0.05)" class="w-full p-2 bg-gray-100 dark:bg-gray-700 rounded">
+                                <input id="admin-task-url" type="text" placeholder="Ad URL" class="w-full p-2 bg-gray-100 dark:bg-gray-700 rounded">
+                                <button id="admin-add-task-btn" class="w-full btn-primary p-2 rounded font-semibold">Add Task</button>
+                            </div>
+                        </div>
+                        <h3 class="font-bold mb-2">Existing Tasks (${this.state.tasks.length})</h3>
+                        <div class="space-y-2">${this.state.tasks.map(t => `<div class="card p-2 rounded flex justify-between items-center"><span>${t.title} - ${t.reward.toFixed(2)} Taka</span><button class="text-red-500 text-sm font-semibold">Delete</button></div>`).join('')}</div>`;
+                },
+
+                renderAdminWithdrawals() {
+                    document.getElementById('admin-withdraw-panel').innerHTML = this.state.withdrawals.map(w => `
+                        <div class="card p-3 rounded-lg flex items-center justify-between mb-2">
+                            <div><p class="font-semibold">${w.user} - ${w.amount.toFixed(2)} Taka</p><p class="text-sm text-gray-500">${w.method} - <span class="font-bold ${w.status === 'Pending' ? 'text-yellow-500' : 'text-green-500'}">${w.status}</span></p></div>
+                            ${w.status === 'Pending' ? `<div class="flex gap-2"><button class="bg-green-500 text-white px-3 py-1 text-sm rounded">Approve</button><button class="bg-red-500 text-white px-3 py-1 text-sm rounded">Deny</button></div>` : ''}
+                        </div>
+                    `).join('');
+                },
+
+                renderAdminUsers() {
+                    document.getElementById('admin-users-panel').innerHTML = this.state.users.map(u => `
+                        <div class="card p-3 rounded-lg mb-2">
+                            <p class="font-semibold">${u.username}</p>
+                            <p class="text-sm text-gray-500">Balance: ${u.balance.toFixed(2)} Taka | Tasks: ${u.tasksCompleted}</p>
+                        </div>
+                    `).join('');
+                },
+
+                // --- ACTIONS ---
+                login(username, password) {
+                    const user = this.state.users.find(u => u.username === username && u.password === password);
+                    if (user) {
+                        this.state.currentUser = user;
+                        document.getElementById('user-initials').textContent = user.username.substring(0,2).toUpperCase();
+                        this.showPage('app-shell');
+                        this.showAppPage('home-page');
+                        this.render('app-shell');
+                    } else {
+                        this.showModal('Invalid username or password.');
+                    }
+                },
+                
+                adminLogin() {
+                    const password = prompt('Enter admin password:');
+                    if (password === 'admin123') { // Simple hardcoded password
+                        this.showPage('admin-page');
+                        this.showAdminPanel('admin-tasks-panel');
+                    } else {
+                        alert('Incorrect admin password.');
+                    }
+                },
+                
+                logout() {
+                    this.state.currentUser = null;
+                    this.showPage('auth-page');
+                },
+                
+                addNewTask() {
+                    const title = document.getElementById('admin-task-title').value;
+                    const reward = parseFloat(document.getElementById('admin-task-reward').value);
+                    const url = document.getElementById('admin-task-url').value;
+                    if(title && reward && url) {
+                        const newTask = { id: this.state.tasks.length + 1, title, reward, url };
+                        this.state.tasks.push(newTask);
+                        this.render('admin-tasks-panel');
+                        this.showModal('Task added successfully!');
+                    } else {
+                        this.showModal('Please fill all fields.');
+                    }
+                },
+
+                // --- MODAL ---
+                showModal(message) {
+                    this.elements.modalMessage.textContent = message;
+                    this.elements.modal.classList.remove('opacity-0', 'pointer-events-none');
+                    this.elements.modalContent.classList.remove('scale-95');
+                },
+
+                hideModal() {
+                    this.elements.modal.classList.add('opacity-0', 'pointer-events-none');
+                    this.elements.modalContent.classList.add('scale-95');
+                },
+
+                // --- EVENT BINDING ---
+                bindEvents() {
+                    this.elements.themeToggle.addEventListener('click', () => this.toggleTheme());
+                    this.elements.modalClose.addEventListener('click', () => this.hideModal());
+                    this.elements.modal.addEventListener('click', (e) => { if(e.target === this.elements.modal) this.hideModal() });
+                    
+                    // Auth
+                    document.getElementById('login-btn').addEventListener('click', () => {
+                        this.login(document.getElementById('auth-username').value, document.getElementById('auth-password').value);
+                    });
+                     document.getElementById('admin-login-btn').addEventListener('click', () => this.adminLogin());
+                     document.getElementById('admin-logout-btn').addEventListener('click', () => this.logout());
+                    
+                    // App Navigation
+                    this.elements.navLinks.forEach(link => {
+                        link.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.showAppPage(e.currentTarget.dataset.page);
+                        });
+                    });
+                    this.elements.backButton.addEventListener('click', () => this.showAppPage('home-page'));
+                    
+                    // Admin Navigation
+                    this.elements.adminNavBtns.forEach(btn => {
+                        btn.addEventListener('click', (e) => this.showAdminPanel(e.currentTarget.dataset.panel));
+                    });
+                    
+                    // Admin Actions (delegated)
+                    document.getElementById('admin-tasks-panel').addEventListener('click', (e) => {
+                        if(e.target.id === 'admin-add-task-btn') this.addNewTask();
+                    });
+                }
+            };
+            
+            App.init();
+        });
+    </script>
+</body>
+</html>
+
